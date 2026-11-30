@@ -42,11 +42,15 @@ The selected action will be integrated with a calendar API to help students orga
 - Bayesian network design: Complete
 - Bayesian network implementation: Complete
 - Handcrafted CPT implementation: Complete
-- Network validation: Complete (model.check_model() returned True)
-- Bayesian inference: Not started
-- Utility function: Not started
+- Network validation: Complete
+- Bayesian inference: Complete
+- Study action implementation: Complete
+- Utility function: Complete
+- Expected utility calculation: Complete
+- Automatic action selection: Complete
+- Interactive terminal application: Complete
 - Calendar integration: Not started
-- Testing: In progress (initial network validation completed)
+- Testing: In progress
 - Video demonstration: Not started
 - Final report: Not started
 
@@ -190,9 +194,23 @@ When concept difficulty is provided as an observation, the model uses that infor
 
 ## Project File Structure
 
-- `README.md`: Documents the project overview, original plan, Bayesian network design, progress, and known bugs.
-- `bayesian_model.py`: Implements the nine-variable Bayesian network, handcrafted CPTs, and model validation using pgmpy.
-- `.gitignore`: Prevents temporary Python files, virtual environment files, and sensitive configuration files from being uploaded to GitHub.
+- `bayesian_model.py`: Defines the Bayesian network,
+  handcrafted CPTs, and network validation.
+
+- `inference.py`: Performs Bayesian inference using
+  VariableElimination and contains seven test scenarios.
+
+- `utility.py`: Defines study actions, outcome probabilities,
+  expected utility calculations, and action selection.
+
+- `main.py`: Collects student inputs and displays personalized
+  study recommendations.
+
+- `README.md`: Documents project design, implementation,
+  testing, limitations, and progress.
+
+- `.gitignore`: Excludes virtual environments, temporary
+  files, and sensitive configuration files.
 
 Additional files will be documented as they are created.
 
@@ -209,4 +227,152 @@ Initial validation confirmed:
 
 These checks confirm that the network is structurally and probabilistically valid. They do not yet establish that its predictions are accurate or that it behaves as intended in different student scenarios.
 
-Further inference and scenario testing will be completed during development.
+
+Bayesian inference has been implemented using pgmpy's VariableElimination algorithm. Seven student scenarios have been created to evaluate how different levels of mastery, concept difficulty, exam proximity, and stress affect the probability of high study need.
+
+
+## Decision-Making System
+
+The system uses expected utility to select the most beneficial
+study action based on the student's inferred study need and
+current stress level.
+
+### Available Actions
+
+| Action | Duration |
+|---|---|
+| Intensive Study | 5 hours |
+| Light Review | 1 hour |
+| Rest Day | 0 hours |
+
+### Probability of Exam Success
+
+| Action | Low Study Need | High Study Need |
+|---|---|---|
+| Intensive Study | 0.95 | 0.85 |
+| Light Review | 0.90 | 0.60 |
+| Rest Day | 0.85 | 0.30 |
+
+Intensive studying is assumed to improve exam preparation,
+particularly for students with high study needs.
+
+Students with low study needs are assumed to have a higher
+probability of success even when studying less.
+
+### Probability of High Stress After an Action
+
+| Action | Currently Low Stress | Currently High Stress |
+|---|---|---|
+| Intensive Study | 0.40 | 0.90 |
+| Light Review | 0.15 | 0.45 |
+| Rest Day | 0.05 | 0.15 |
+
+Intensive studying is assumed to increase the likelihood of
+high stress, while resting is assumed to support stress recovery.
+
+These probabilities are handcrafted assumptions and are not
+derived from empirical student data.
+
+### Utility Function
+
+The utility function assigns the following values:
+
+- Exam success: +100
+- Exam failure: 0
+- High stress: -50
+- Low stress: 0
+
+Expected utility is calculated as:
+
+EU(action) = 100 * P(Exam Success | action, evidence)
+             - 50 * P(High Stress | action, evidence)
+
+The probability of exam success is calculated by weighting
+the action-specific success probabilities using the Bayesian
+network's inferred study need distribution.
+
+The probability of high stress is calculated using the
+student's current stress distribution and the action-specific
+stress probabilities.
+
+The action with the highest expected utility is selected.
+
+The utility weights reflect a design choice that prioritizes
+exam success while assigning a meaningful penalty to stress.
+
+## Scenario Testing
+
+Seven scenarios were tested using Bayesian inference and
+expected utility.
+
+| Scenario | P(High Study Need) | Recommended Action | Expected Utility |
+|---|---|---|---|
+| Struggling student | 0.7370 | Light Review | 45.39 |
+| Well-prepared student | 0.1000 | Light Review | 79.50 |
+| Exam approaching | 0.3000 | Light Review | 73.50 |
+| Low mastery in all subjects | 0.6000 | Intensive Study | 69.00 |
+| High stress | 0.2000 | Rest Day | 66.50 |
+| Difficult concepts | 0.7625 | Light Review | 44.62 |
+| Easy concepts | 0.2025 | Light Review | 76.42 |
+
+All seven scenarios executed successfully.
+
+All inferred study need probability distributions summed to 1.
+
+All three study actions were recommended under different
+student circumstances.
+
+## Interactive Application
+
+The main.py file allows students to enter:
+
+- Difficulty of each mathematics concept
+- Mastery of each concept
+- Current stress level
+- Exam date
+
+Students may select Unknown for mastery, allowing the
+Bayesian network to infer mastery from concept difficulty.
+
+Exam proximity is automatically calculated from the exam date.
+
+The application displays:
+
+- Days remaining until the exam
+- Inferred study need probabilities
+- Estimated exam success for each action
+- Estimated high stress for each action
+- Expected utility for each action
+- Recommended action and study duration
+
+## Running the Application
+
+Run the interactive application:
+
+    python main.py
+
+Run Bayesian inference scenario tests:
+
+    python inference.py
+
+Run expected utility scenario tests:
+
+    python utility.py
+
+Validate the Bayesian network:
+
+    python bayesian_model.py
+
+## Model Limitations
+
+- Probability values are handcrafted rather than learned
+  from real student data.
+- Utility weights reflect subjective design assumptions.
+- Mastery, difficulty, stress, and study need are represented
+  using binary states.
+- Exam proximity is simplified into two categories.
+- The model recommends a single study action rather than
+  optimizing an entire multi-day study plan.
+- Successful execution does not establish real-world
+  predictive accuracy.
+- Calendar integration has not yet been implemented.

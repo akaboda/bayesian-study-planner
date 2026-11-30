@@ -14,10 +14,6 @@ model = DiscreteBayesianNetwork([
     ("StressLevel", "StudyNeed")
 ])
 
-# Display the variables and relationships
-print("Variables:", list(model.nodes()))
-print("Relationships:", list(model.edges()))
-
 
 from pgmpy.factors.discrete import TabularCPD
 
@@ -51,8 +47,6 @@ model.add_cpds(
     statistics_difficulty_cpd
 )
 
-print("\nAlgebra Difficulty CPT:")
-print(algebra_difficulty_cpd)
 
 
 # Conditional probability tables for concept mastery
@@ -108,10 +102,6 @@ model.add_cpds(
     statistics_mastery_cpd
 )
 
-print("\nAlgebra Mastery CPT:")
-print(algebra_mastery_cpd)
-
-
 # Prior probabilities for exam proximity
 
 exam_proximity_cpd = TabularCPD(
@@ -135,12 +125,6 @@ model.add_cpds(
     exam_proximity_cpd,
     stress_level_cpd
 )
-
-print("\nExam Proximity CPT:")
-print(exam_proximity_cpd)
-
-print("\nStress Level CPT:")
-print(stress_level_cpd)
 
 
 from itertools import product
@@ -196,6 +180,18 @@ study_need_cpd = TabularCPD(
 
 model.add_cpds(study_need_cpd)
 
-print("\nStudy Need CPT created!")
-print("Number of parent combinations:", len(combinations))
-print("Network valid:", model.check_model())
+# Validate the network
+model.check_model()
+
+# Display debugging information only when
+# this file is executed directly.
+if __name__ == "__main__":
+
+    print("Variables:", list(model.nodes()))
+    print("Relationships:", list(model.edges()))
+
+    print("\nStudy Need CPT created!")
+    print("Number of parent combinations:", len(combinations))
+    print("Network valid:", model.check_model())
+
+
